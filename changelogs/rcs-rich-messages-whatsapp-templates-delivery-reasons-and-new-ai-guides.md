@@ -3,6 +3,7 @@ title: RCS rich messages, WhatsApp templates, delivery reasons and new AI guides
 author: Tony Becker
 hidden: false
 published_at: '2026-11-25T06:21:31.940Z'
+type: improved
 ---
 A round-up of what's new in the Kudosity API and developer docs since June.
 
