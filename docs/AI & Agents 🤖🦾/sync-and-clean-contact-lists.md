@@ -1,21 +1,54 @@
 ---
 title: Sync and clean up contact lists
-excerpt: Merge, split and de-duplicate contact lists with the API, and keep invalid numbers and opted-out contacts out
+excerpt: Merge, split and de-duplicate contact lists with an AI coding tool or the API, and keep invalid numbers and opted-out contacts out
 deprecated: false
 hidden: false
 metadata:
   title: ''
   description: >-
-    Learn how to tidy Kudosity contact lists with the API: read a list, check
-    each number, move contacts into the right list, handle duplicates, and
-    keep opt-outs intact when contacts come from Shopify, Klaviyo or a CRM.
+    Learn how to tidy Kudosity contact lists with an AI coding tool or the
+    API: read a list, check each number, move contacts into the right list,
+    handle duplicates, and keep opt-outs intact when contacts come from
+    Shopify, Klaviyo or a CRM.
   robots: index
 next:
   description: ''
 ---
-Contacts often reach Kudosity from somewhere else, such as a Shopify store, Klaviyo or a CRM. Over time they end up spread across lists that overlap, mix countries, or hold numbers that can't receive an SMS. This guide shows you how to tidy them with the API: read a list, check each number, add each contact to the right list, and keep your opt-outs intact.
+Contacts often reach Kudosity from somewhere else, such as a Shopify store, Klaviyo or a CRM. Over time they end up spread across lists that overlap, mix countries, or hold numbers that can't receive an SMS.
 
-The examples use placeholder values. Replace the list IDs and phone numbers with your own.
+You can tidy them in two ways: ask an AI coding tool to do it, or make the API requests yourself. Both follow the same steps: read a list, check each number, add each contact to the right list, and keep your opt-outs intact.
+
+## Ask an AI coding tool
+
+Install the [Kudosity Agent Skills](https://developers.kudosity.com/docs/agent-skills) in a coding tool such as Claude Code or Cursor, and set your API key and API secret as environment variables.
+
+```bash
+npx skills add kudosity/skills
+export KUDOSITY_API_KEY="your_api_key"
+export KUDOSITY_API_SECRET="your_api_secret"
+```
+
+Then describe the job in your own words.
+
+Merge lists that overlap:
+
+> Merge my "Shopify sign-ups" and "Klaviyo sign-ups" lists into a new Kudosity list called "Subscribers". Skip duplicates and anyone who has opted out
+
+Split a mixed list by country:
+
+> Split my "All subscribers" list into one Kudosity list per country
+
+Check a list without changing it:
+
+> Check every number on my "Newsletter" list and show me the ones that aren't valid mobiles. Don't change anything yet
+
+Keep lists tidy as new contacts arrive:
+
+> Write a script I can run every few hours that moves new contacts from my "Sign-ups" list into my country lists. It must be safe to run twice
+
+Your tool loads the `kudosity-contacts-lists` skill, which teaches it the steps in this guide, including the rejection codes in Step 4 and the country code rule in [Things to watch](#things-to-watch). When it finishes, it reports four counts: added, already there, opted out and invalid.
+
+The rest of this guide shows each request and its response, so you can check your tool's work or write the code yourself. The examples use placeholder values. Replace the list IDs and phone numbers with your own.
 
 ## Before you start
 
@@ -196,7 +229,3 @@ For a large move or merge, write the contacts to a CSV file and use [Bulk Add Co
 * **Don't delete a contact who asked you to stop.** Use [Opt Out/Unsubscribe Contact](https://developers.kudosity.com/reference/post_optout-list-member-json). Only an opt-out stops the number being added again.
 * **Make your script safe to run twice.** A second run should add nothing and report every contact as already there.
 * **Report four counts when you finish:** added, already there, opted out and invalid.
-
-## Build it with an AI coding tool
-
-The `kudosity-contacts-lists` [Agent Skill](https://developers.kudosity.com/docs/agent-skills) teaches AI coding tools the steps in this guide, including the rejection codes and the country code rule.
