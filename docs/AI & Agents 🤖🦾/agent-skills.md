@@ -89,6 +89,24 @@ After you install the skills, describe what you want in your own words. Your age
 
 Your agent loads `kudosity-whatsapp`, checks the 24-hour service window and opt-in rules, and explains which one applies.
 
+### Sync and clean up contact lists
+
+Merge lists that overlap:
+
+> Merge my "Shopify sign-ups" and "Klaviyo sign-ups" lists into a new Kudosity list called "Subscribers". Skip duplicates and anyone who has opted out
+
+Split a mixed list by country:
+
+> Split my "All subscribers" list into one Kudosity list per country
+
+Check a list without changing it:
+
+> Check every number on my "Newsletter" list and show me the ones that aren't valid mobiles. Don't change anything yet
+
+Your agent loads `kudosity-contacts-lists`. It reads each list a page at a time, collects the opt-outs first, checks each number, and adds each contact to the right list. A contact that's already on the list counts as already there, not as an error. When it finishes, it reports four counts: added, already there, opted out and invalid.
+
+[Sync and clean up contact lists](https://developers.kudosity.com/docs/sync-and-clean-contact-lists) shows each request your agent makes and the responses to expect.
+
 ## How skills handle the two APIs
 
 Kudosity runs two APIs, and they authenticate differently. Getting this wrong is the most common cause of a `401`.
@@ -111,4 +129,5 @@ The skills are open source under the MIT licence at [github.com/kudosity/skills]
 
 * [Kudosity MCP server](https://developers.kudosity.com/docs/mcp) — give your agent callable tools to pair with these skills
 * [Send messages from AI agents](https://developers.kudosity.com/docs/send-messages-from-ai-agents) — runnable examples for every channel
+* [Sync and clean up contact lists](https://developers.kudosity.com/docs/sync-and-clean-contact-lists) — merge, split and check lists with an AI coding tool or the API
 * [Claude Code plugin](https://developers.kudosity.com/docs/claude-plugin) — a packaged Claude Code experience that bundles several of these skills
