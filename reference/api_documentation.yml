@@ -625,14 +625,31 @@ paths:
                         description: Reformatted number in international format
                       type:
                         type: integer
-                        description: |
+                        description: >
                           Returns numerical value depending on type of number.
 
-                          | VALUE | TYPE           |
-                          |-------|----------------|
-                          | 0     | Landline       |
-                          | 1     | Mobile Number  |
-                          | 10    | Invalid number |
+
+                          | VALUE |
+                          TYPE                                                                                         
+                          |
+
+                          |-------|-----------------------------------------------------------------------------------------------|
+
+                          | 0     |
+                          Landline                                                                                     
+                          |
+
+                          | 1     | Mobile
+                          Number                                                                                
+                          |
+
+                          | 2     | Landline or mobile. The API returns this
+                          where it cannot tell the two apart, as for US numbers
+                          |
+
+                          | 10    | Invalid
+                          number                                                                               
+                          |
                       isValid:
                         type: boolean
                         description: >-
@@ -2483,8 +2500,8 @@ paths:
                     | active  | Only return active
                     contacts                             |
 
-                    | inactive| Only return deleted
-                    contacts                            |
+                    | inactive| Only return opted-out and deleted
+                    contacts              |
 
                     | none    | Do not get contacts, just list
                     metadata                |
@@ -3245,8 +3262,13 @@ paths:
       description: >-
         Adds a new contact to a list
 
-        If a contact is added that already exists it will be ignored, not
-        updated.
+        If the number is already an active contact on the list, the API rejects
+        the request with HTTP `400` and the error code `KEY_EXISTS`. It doesn't
+        update the existing contact. To change a contact that is already on the
+        list, use Update Contact (`edit-list-member.json`).
+
+        If the number has opted out, the API rejects the request with HTTP `400`
+        and the error code `OPTOUT`.
       security:
         - basicAuth: []
       requestBody:
@@ -3268,19 +3290,27 @@ paths:
                 msisdn:
                   type: string
                   description: >-
-                    Mobile number being added to the list. Invalid numbers will
-                    be ignored. Number must be defined in E.164 international
-                    format. You can use the countrycode parameter to format
-                    numbers that are in local format.
+                    Mobile number being added to the list. The API rejects a
+                    value that is not a number, and a number whose country it
+                    cannot work out, with an error. Number must be defined in
+                    E.164 international format. You can use the countrycode
+                    parameter to format numbers that are in local format.
                 countrycode:
                   type: string
                   description: >
                     2 letter ISO 3166 format country code or country name.
                     Automatically formats numbers to international format
                     required for reliable SMS delivery. eg. In Australia
-                    0422222222 will become 6142222222 when set to AU or
-                    Australia. If not set to numbers must be defined in E.164
+                    0422222222 will become 61422222222 when set to AU or
+                    Australia. If not set, numbers must be defined in E.164
                     international format.
+
+
+                    Set `countrycode` only for numbers in local format. If the
+                    number is already in international format and the country
+                    code doesn't match it, the API changes the number to fit
+                    that country and saves it without an error. For example, the
+                    API saves `61491570158` with `US` as `161491570158`.
 
 
                     | COUNTRY       | COUNTRY CODE | LOCAL       |
