@@ -907,6 +907,30 @@ paths:
                                 open_url_action:
                                   url: https://example.com/track/12345
                   message_ref: order-12345
+              webview_card:
+                summary: Rich card with a button that opens a page inside the chat
+                value:
+                  sender: DemoSender
+                  recipient: '61438333061'
+                  content_type: rich_card
+                  content:
+                    rich_card:
+                      standalone:
+                        card_content:
+                          title: Your invoice is ready
+                          description: 'Invoice #42 for $413.27 is due on 15 January.'
+                          suggestions:
+                            - action:
+                                text: Pay now
+                                open_url_action:
+                                  url: https://example.com/pay/42
+                                  application: WEBVIEW
+                                  webview_view_mode: TALL
+                            - action:
+                                text: View invoice
+                                open_url_action:
+                                  url: https://example.com/invoices/42
+                  message_ref: invoice-42
               carousel:
                 summary: Carousel of rich cards
                 value:
@@ -1117,7 +1141,7 @@ paths:
       summary: Send MMS
       description: >-
         The Send MMS endpoint allows you to send multimedia messages (MMS) to
-        recipients. 
+        recipients.
       security:
         - ApiKeyAuth: []
       requestBody:
@@ -3377,6 +3401,50 @@ components:
           type: string
           description: The link to open. An absolute `https` URL of up to 2,048 characters.
           example: https://example.com/sale
+        application:
+          type: string
+          enum:
+            - BROWSER
+            - WEBVIEW
+          description: >
+            Where the link opens when the recipient taps the button.
+
+
+            - `BROWSER`: the recipient's browser. This is the default when
+            `application` is omitted.
+
+            - `WEBVIEW`: a panel over the conversation, so the recipient can
+            pay, book or fill in a form without leaving the chat. Set
+            `webview_view_mode` to choose its size.
+
+
+            If the recipient's phone can't open pages inside the chat, the link
+            opens in their browser instead. If the recipient has an app
+            installed that handles the link, that app opens instead of the
+            panel. The recipient can close the panel at any time to return to
+            the conversation.
+          example: WEBVIEW
+        webview_view_mode:
+          type: string
+          enum:
+            - FULL
+            - TALL
+            - HALF
+          description: >
+            The size of the panel. Required when `application` is `WEBVIEW`, and
+            rejected otherwise.
+
+
+            - `FULL`: the page covers the whole screen. Suits longer journeys,
+            such as a multi-step form or a full checkout.
+
+            - `TALL`: the page covers three quarters of the screen, with the
+            conversation still visible behind it. Suits a payment or booking
+            page.
+
+            - `HALF`: the page covers half of the screen. Suits a quick
+            confirmation or a short form.
+          example: TALL
       required:
         - url
     RcsDialAction:
@@ -4431,7 +4499,7 @@ components:
             type: string
           description: >
             Specify a list of URLs of the media file(s) that you are trying to
-            send. 
+            send.
 
             Supported file formats include jpg, gif, png, MP3, and video MP4.
             Only one image up to 400 KB can be attached at a time.
@@ -7482,6 +7550,9 @@ components:
         `content_type`.
 
         - Text, a card or a suggestion exceeds a limit.
+
+        - `open_url_action.application` is `WEBVIEW` without a
+        `webview_view_mode`, or `webview_view_mode` is set without `WEBVIEW`.
 
         - A media file fails its check.
 
