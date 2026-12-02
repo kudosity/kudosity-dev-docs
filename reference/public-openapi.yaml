@@ -1455,6 +1455,20 @@ paths:
                     example: >-
                       Webhook limit reached: an account can have at most 25
                       webhooks. Delete a webhook before creating a new one.
+        '503':
+          description: >-
+            The `url` host couldn't be looked up right now, for example because
+            DNS timed out. Nothing was saved; retry the request.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: >-
+                      webhook URL host could not be resolved right now, try
+                      again later
     get:
       tags:
         - Webhook
@@ -1542,6 +1556,21 @@ paths:
                   error:
                     type: string
                     example: 'Validation Error: event_type: required'
+        '503':
+          description: >-
+            The `url` host couldn't be looked up right now, for example because
+            DNS timed out. A `url` that hasn't changed never gets this error.
+            Nothing was saved; retry the request.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: >-
+                      webhook URL host could not be resolved right now, try
+                      again later
     delete:
       tags:
         - Webhook
@@ -4999,6 +5028,13 @@ components:
 
             Any other scheme (http, ftp, wss) or a URL without a scheme is
             rejected with 400.
+
+            The host must resolve to a public address. A host that doesn't
+            resolve, or that resolves to a private or reserved address, is
+            rejected with 400. If the host can't be looked up right now, the
+            request fails with 503 and can be retried.
+
+            Deliveries follow redirects only to public addresses.
           format: uri
           example: https://example.com/webhook
         rate_limit:
