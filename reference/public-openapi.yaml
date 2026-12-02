@@ -954,6 +954,36 @@ paths:
                                 open_url_action:
                                   url: https://example.com/invoices/42
                   message_ref: invoice-42
+              location_card:
+                summary: Rich card with a button that shows a location on a map
+                value:
+                  sender: DemoSender
+                  recipient: '61438333061'
+                  content_type: rich_card
+                  content:
+                    rich_card:
+                      standalone:
+                        card_content:
+                          title: Your appointment is confirmed
+                          description: >-
+                            Thursday 15 January at 10:30 am, 1 George Street,
+                            Sydney.
+                          suggestions:
+                            - action:
+                                text: Book appointment
+                                open_url_action:
+                                  url: https://example.com/appointments/42
+                            - action:
+                                text: View location
+                                view_location_action:
+                                  latitude: -33.8688
+                                  longitude: 151.2093
+                                  label: Example Clinic
+                            - action:
+                                text: Call us
+                                dial_action:
+                                  phone_number: '+61290000000'
+                  message_ref: appointment-42
               carousel:
                 summary: Carousel of rich cards
                 value:
@@ -3465,8 +3495,8 @@ components:
     RcsSuggestedAction:
       type: object
       description: >
-        Opens a URL or dials a number when tapped. Set exactly one of
-        `open_url_action` or `dial_action`.
+        Opens a URL, dials a number or shows a location when tapped. Set exactly
+        one of `open_url_action`, `dial_action` or `view_location_action`.
       properties:
         text:
           type: string
@@ -3476,6 +3506,8 @@ components:
           $ref: '#/components/schemas/RcsOpenUrlAction'
         dial_action:
           $ref: '#/components/schemas/RcsDialAction'
+        view_location_action:
+          $ref: '#/components/schemas/RcsViewLocationAction'
         postback_data:
           type: string
           description: >
@@ -3553,6 +3585,33 @@ components:
           example: '+61290000000'
       required:
         - phone_number
+    RcsViewLocationAction:
+      type: object
+      description: >
+        Opens the recipient's map app with a pin at a location, such as your
+        store or an appointment's address. `latitude` and `longitude` are both
+        required.
+      properties:
+        latitude:
+          type: number
+          format: double
+          description: >-
+            Required. The location's latitude in decimal degrees, from -90 to
+            90.
+          example: -33.8688
+        longitude:
+          type: number
+          format: double
+          description: >-
+            Required. The location's longitude in decimal degrees, from -180 to
+            180.
+          example: 151.2093
+        label:
+          type: string
+          description: >
+            An optional name for the pin, such as the place or business name, up
+            to 100 characters.
+          example: Example Clinic
     RcsMessageSuggestions:
       type: array
       description: >
@@ -7658,6 +7717,9 @@ components:
 
         - A field that takes a fixed set of values, such as `card_orientation`
         or `media.height`, has a value it doesn't accept.
+
+        - `view_location_action` is missing `latitude` or `longitude`, or either
+        is out of range.
 
         - A media file fails its check.
 
