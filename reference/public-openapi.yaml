@@ -907,6 +907,29 @@ paths:
                                 open_url_action:
                                   url: https://example.com/track/12345
                   message_ref: order-12345
+              horizontal_card:
+                summary: Horizontal rich card with a short image on the left
+                value:
+                  sender: DemoSender
+                  recipient: '61438333061'
+                  content_type: rich_card
+                  content:
+                    rich_card:
+                      standalone:
+                        card_orientation: HORIZONTAL
+                        image_alignment: LEFT
+                        card_content:
+                          title: Time for your dental check-up
+                          description: Book a time that suits you.
+                          media:
+                            file_url: https://cdn.example.com/dental/check-up.jpg
+                            height: SHORT
+                          suggestions:
+                            - action:
+                                text: Book now
+                                open_url_action:
+                                  url: https://example.com/book
+                  message_ref: check-up-2026
               webview_card:
                 summary: Rich card with a button that opens a page inside the chat
                 value:
@@ -3281,9 +3304,50 @@ components:
     RcsStandaloneCard:
       type: object
       description: >
-        A single card, shown vertically with the media above the text. Media is
-        shown at medium height.
+        A single card. By default it's vertical, with its media above the text
+        at medium height. Set `card_orientation` to place the media beside the
+        text, and `card_content.media.height` to change its height.
       properties:
+        card_orientation:
+          type: string
+          enum:
+            - VERTICAL
+            - HORIZONTAL
+          description: >
+            How the card is laid out.
+
+
+            - `VERTICAL`: the media sits above the text. This is the default
+            when `card_orientation` is omitted.
+
+            - `HORIZONTAL`: the media sits beside the text. Suits a product or a
+            short offer with a small image. Set `image_alignment` to choose the
+            side. A horizontal card needs `card_content.media.file_url` and at
+            least one of `title`, `description` or `suggestions`; a request
+            without them is rejected.
+
+
+            Only a standalone card can be horizontal. A carousel's cards are
+            always vertical.
+          example: HORIZONTAL
+        image_alignment:
+          type: string
+          enum:
+            - LEFT
+            - RIGHT
+          description: >
+            Which side of a horizontal card the media sits on. Set it only when
+            `card_orientation` is `HORIZONTAL`; on a vertical card it's
+            rejected.
+
+
+            - `LEFT`: the media sits to the left of the text.
+
+            - `RIGHT`: the media sits to the right of the text.
+
+
+            When omitted, the recipient's phone chooses the side.
+          example: LEFT
         card_content:
           $ref: '#/components/schemas/RcsCardContent'
       required:
@@ -3292,12 +3356,20 @@ components:
       type: object
       description: >
         2–10 cards the recipient scrolls through horizontally. Cards are medium
-        width, and their media is shown at medium height.
+        width and always vertical, with their media above the text. Media is
+        shown at medium height unless a card sets `media.height`.
       properties:
         card_contents:
           type: array
           items:
             $ref: '#/components/schemas/RcsCardContent'
+        card_orientation:
+          type: string
+          description: >
+            Not supported on a carousel, as its cards are always vertical. A
+            request that sets it is rejected, even to an empty string. To show
+            media beside the text, send a standalone card with
+            `card_orientation` set to `HORIZONTAL`.
       required:
         - card_contents
     RcsCardContent:
@@ -3325,6 +3397,9 @@ components:
             $ref: '#/components/schemas/RcsSuggestion'
     RcsCardMedia:
       type: object
+      description: >-
+        The card's image or video. `file_url` is required whenever `media` is
+        set.
       properties:
         file_url:
           type: string
@@ -3332,8 +3407,28 @@ components:
             Public URL of the card's image or video. It follows the same rules
             as `content.media.file_url`.
           example: https://cdn.example.com/promo/summer-sale.png
-      required:
-        - file_url
+        height:
+          type: string
+          enum:
+            - SHORT
+            - MEDIUM
+            - TALL
+          description: >
+            How tall the card shows its image or video. Set it only with
+            `file_url`.
+
+
+            - `SHORT`: 112 dp. Keeps a carousel compact.
+
+            - `MEDIUM`: 168 dp. This is the default when `height` is omitted.
+
+            - `TALL`: 264 dp. Suits a hero image.
+
+
+            Applies to vertical standalone cards and carousel cards. Each card
+            in a carousel can have its own height. Google documents `height` for
+            vertical cards only, so it may ignore it on a horizontal card.
+          example: SHORT
     RcsSuggestion:
       type: object
       description: >
@@ -7553,6 +7648,16 @@ components:
 
         - `open_url_action.application` is `WEBVIEW` without a
         `webview_view_mode`, or `webview_view_mode` is set without `WEBVIEW`.
+
+        - `image_alignment` is set on a card that isn't `HORIZONTAL`,
+        `card_orientation` is set on a carousel, or `media.height` is set
+        without `media.file_url`.
+
+        - A `HORIZONTAL` card has no `media.file_url`, or has media but no
+        `title`, `description` or `suggestions`.
+
+        - A field that takes a fixed set of values, such as `card_orientation`
+        or `media.height`, has a value it doesn't accept.
 
         - A media file fails its check.
 
