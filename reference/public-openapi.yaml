@@ -984,6 +984,29 @@ paths:
                                 dial_action:
                                   phone_number: '+61290000000'
                   message_ref: appointment-42
+              share_location:
+                summary: >-
+                  Text message with a button that asks for the recipient's
+                  location
+                value:
+                  sender: DemoSender
+                  recipient: '61438333061'
+                  content_type: text
+                  content:
+                    text:
+                      message: >-
+                        Your driver is on the way. Share your location so they
+                        can find you.
+                    suggestions:
+                      - action:
+                          text: Share location
+                          postback_data: pickup-789-location
+                          share_location_action: {}
+                      - action:
+                          text: Call driver
+                          dial_action:
+                            phone_number: '+61290000000'
+                  message_ref: pickup-789
               carousel:
                 summary: Carousel of rich cards
                 value:
@@ -3495,8 +3518,9 @@ components:
     RcsSuggestedAction:
       type: object
       description: >
-        Opens a URL, dials a number or shows a location when tapped. Set exactly
-        one of `open_url_action`, `dial_action` or `view_location_action`.
+        Opens a URL, dials a number, shows a location or asks for the
+        recipient's location when tapped. Set exactly one of `open_url_action`,
+        `dial_action`, `view_location_action` or `share_location_action`.
       properties:
         text:
           type: string
@@ -3508,6 +3532,8 @@ components:
           $ref: '#/components/schemas/RcsDialAction'
         view_location_action:
           $ref: '#/components/schemas/RcsViewLocationAction'
+        share_location_action:
+          $ref: '#/components/schemas/RcsShareLocationAction'
         postback_data:
           type: string
           description: >
@@ -3612,6 +3638,28 @@ components:
             An optional name for the pin, such as the place or business name, up
             to 100 characters.
           example: Example Clinic
+    RcsShareLocationAction:
+      type: object
+      additionalProperties: false
+      description: >
+        Asks the recipient to share their location when they tap the button. It
+        has no fields: send an empty object, `{}`, to turn it on.
+
+
+        The recipient's phone asks them to allow access to their location, and
+        they can choose not to share it. When they share it, the `RCS_INBOUND`
+        webhook sends it as a separate reply, with `content_type` set to
+        `LOCATION` and the coordinates in `content.location.lat` and
+        `content.location.long`. `content.location.name` and
+        `content.location.address` may be empty.
+
+
+        Don't rely on the location reply carrying your `postback_data`. On some
+        networks the tap itself first arrives as a `SUGGESTION` reply carrying
+        your `postback_data`, and the location can follow up to about 20 seconds
+        later as its own `LOCATION` reply without it. Match the two by the
+        recipient's number.
+      example: {}
     RcsMessageSuggestions:
       type: array
       description: >
@@ -7720,6 +7768,9 @@ components:
 
         - `view_location_action` is missing `latitude` or `longitude`, or either
         is out of range.
+
+        - An action sets more than one of `open_url_action`, `dial_action`,
+        `view_location_action` and `share_location_action`, or none of them.
 
         - A media file fails its check.
 
