@@ -1007,6 +1007,35 @@ paths:
                           dial_action:
                             phone_number: '+61290000000'
                   message_ref: pickup-789
+              calendar_card:
+                summary: >-
+                  Rich card with a button that adds an appointment to the
+                  calendar
+                value:
+                  sender: DemoSender
+                  recipient: '61438333061'
+                  content_type: rich_card
+                  content:
+                    rich_card:
+                      standalone:
+                        card_content:
+                          title: Your dental check-up is booked
+                          description: Thursday 10 December at 9:00 am with Dr Lee.
+                          suggestions:
+                            - action:
+                                text: Add to calendar
+                                create_calendar_event_action:
+                                  start_time: '2026-12-10T09:00:00+11:00'
+                                  end_time: '2026-12-10T09:30:00+11:00'
+                                  title: Dental check-up
+                                  description: >-
+                                    Check-up and clean with Dr Lee. Please
+                                    arrive 10 minutes early.
+                            - action:
+                                text: Call us
+                                dial_action:
+                                  phone_number: '+61290000000'
+                  message_ref: appointment-42
               carousel:
                 summary: Carousel of rich cards
                 value:
@@ -3518,9 +3547,10 @@ components:
     RcsSuggestedAction:
       type: object
       description: >
-        Opens a URL, dials a number, shows a location or asks for the
-        recipient's location when tapped. Set exactly one of `open_url_action`,
-        `dial_action`, `view_location_action` or `share_location_action`.
+        Opens a URL, dials a number, shows a location, asks for the recipient's
+        location or adds an event to the calendar when tapped. Set exactly one
+        of `open_url_action`, `dial_action`, `view_location_action`,
+        `share_location_action` or `create_calendar_event_action`.
       properties:
         text:
           type: string
@@ -3534,6 +3564,8 @@ components:
           $ref: '#/components/schemas/RcsViewLocationAction'
         share_location_action:
           $ref: '#/components/schemas/RcsShareLocationAction'
+        create_calendar_event_action:
+          $ref: '#/components/schemas/RcsCreateCalendarEventAction'
         postback_data:
           type: string
           description: >
@@ -3660,6 +3692,38 @@ components:
         later as its own `LOCATION` reply without it. Match the two by the
         recipient's number.
       example: {}
+    RcsCreateCalendarEventAction:
+      type: object
+      description: >
+        Opens the recipient's calendar app with a new event filled in, ready for
+        them to save. `start_time`, `end_time` and `title` are required.
+
+
+        When you read the message back, `start_time` and `end_time` have the
+        same time and offset you sent, but not always the same string:
+        `2026-12-09T22:00:00.000Z` comes back as `2026-12-09T22:00:00Z`.
+      properties:
+        start_time:
+          type: string
+          description: >
+            Required. When the event starts, in RFC 3339 format with a time zone
+            offset, such as `2026-12-10T09:00:00+11:00` or
+            `2026-12-10T09:00:00Z`. A time in the past is accepted.
+          example: '2026-12-10T09:00:00+11:00'
+        end_time:
+          type: string
+          description: >
+            Required. When the event ends, in the same format as `start_time`.
+            Must be after `start_time`.
+          example: '2026-12-10T09:30:00+11:00'
+        title:
+          type: string
+          description: Required. The event's title, 1 to 100 characters.
+          example: Dental check-up
+        description:
+          type: string
+          description: An optional description of the event, up to 500 characters.
+          example: Check-up and clean with Dr Lee. Please arrive 10 minutes early.
     RcsMessageSuggestions:
       type: array
       description: >
@@ -7769,8 +7833,13 @@ components:
         - `view_location_action` is missing `latitude` or `longitude`, or either
         is out of range.
 
+        - `create_calendar_event_action` is missing `start_time`, `end_time` or
+        `title`, a time isn't in RFC 3339 format, `end_time` isn't after
+        `start_time`, or `title` or `description` is too long.
+
         - An action sets more than one of `open_url_action`, `dial_action`,
-        `view_location_action` and `share_location_action`, or none of them.
+        `view_location_action`, `share_location_action` and
+        `create_calendar_event_action`, or none of them.
 
         - A media file fails its check.
 
