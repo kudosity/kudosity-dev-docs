@@ -5693,6 +5693,27 @@ components:
           description: >-
             Whether retrying is likely to fail. Only present when true, so its
             absence does not mean the failure is transient.
+        delivered_at:
+          type: string
+          format: date-time
+          description: >-
+            When the provider or carrier reported the message as delivered. This
+            is usually when it reached the recipient's handset, but some
+            carriers only confirm delivery to their network. RFC 3339 format in
+            UTC, without sub-seconds. Only present on `DELIVERED` status
+            webhooks, and omitted when no delivery time is reported. This can be
+            earlier than the webhook's `timestamp`, which is when the event was
+            processed.
+          example: '2025-08-26T10:30:00Z'
+        read_at:
+          type: string
+          format: date-time
+          description: >-
+            When the recipient read the message, as reported by the provider.
+            RFC 3339 format in UTC, without sub-seconds. Only present on `READ`
+            status webhooks, and omitted when the provider does not report a
+            read time.
+          example: '2025-08-26T10:31:15Z'
       required:
         - id
         - type
