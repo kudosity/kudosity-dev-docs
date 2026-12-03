@@ -3375,8 +3375,10 @@ components:
             the supported types, and the file content must match it:
               - Images: `image/jpeg`, `image/png`, `image/gif`
               - Videos: `video/mp4`, `video/mpeg`, `video/mpeg4`, `video/m4v`, `video/webm`, `video/h263`
-            - Maximum file size is 100 MB. Return a `Content-Length` or
-            `Content-Range` header so the size can be checked.
+            - Maximum file size is 100 MiB (104,857,600 bytes). Return a
+            `Content-Length` or `Content-Range` header so we can check the size
+            before sending. Without one, a larger file is accepted here and
+            rejected later by the RCS provider.
 
 
             RCS providers cache files by URL for up to 60 days. To change a
@@ -3515,8 +3517,12 @@ components:
         file_url:
           type: string
           description: >
-            Public URL of the card's image or video. It follows the same rules
-            as `content.media.file_url`.
+            Public URL of the card's image or video, up to 100 MiB. It follows
+            the same rules as `content.media.file_url`.
+
+
+            In a carousel, the files of all its cards must total 100 MiB or
+            less. Otherwise the RCS provider rejects the message.
           example: https://cdn.example.com/promo/summer-sale.png
         height:
           type: string
@@ -3903,10 +3909,12 @@ components:
             - `text`: supports both Basic RCS messages (160 characters) and
             Single RCS messages (3072 characters), with UTF-8 and emoji support.
 
-            - `media`: one image or video by public URL, without a caption.
+            - `media`: one image or video of up to 100 MiB by public URL,
+            without a caption.
 
             - `rich_card`: one card, or a carousel of 2–10 cards, each with a
-            title, description, image or video, and up to 4 buttons.
+            title, description, image or video, and up to 4 buttons. All the
+            files in one message must total 100 MiB or less.
 
 
             Every content type can carry up to 11 `suggestions` shown under the
