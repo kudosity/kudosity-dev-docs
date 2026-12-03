@@ -10,7 +10,9 @@ metadata:
 next:
   description: ''
 ---
-Kudosity’s Webhooks API enables you to subscribe to key messaging events in real time. To receive events, you must configure a publicly accessible HTTPS endpoint that can accept POST requests. Each event includes an event_type field to indicate the kind of event and also include a status object with more detailed delivery information.
+Kudosity’s Webhooks API enables you to subscribe to key messaging events in real time. To receive events, you must configure a publicly accessible HTTPS endpoint that can accept POST requests. Each event includes an `event_type` field to indicate the kind of event, and an object with the event's details, such as `status` for a status event or `mo` for an inbound message.
+
+To check that a delivery came from Kudosity, turn on signing for the webhook. See [Verify webhook signatures](https://developers.kudosity.com/docs/validating-webhook-signatures-from-kudosity).
 
 ## Supported `event_type` Values
 
@@ -151,6 +153,46 @@ Filter by sender, status, message reference, and campaign:
 * **`message_ref`**: Array of message references to filter by
 * **`status`**: Array of message statuses to filter by (applies to status events only)
 * **`campaign_id`**: Array of campaign IDs to filter by
+
+## Webhook URL requirements
+
+* The `url` must be an absolute `https://` URL.
+* Its host must resolve to a public address. A host that doesn't resolve, or that resolves to a private or reserved address, is rejected with `400`.
+* If the host can't be looked up at the moment, for example because DNS timed out, the request fails with `503` and nothing is saved. Retry the request.
+* Deliveries follow redirects only to public addresses.
+
+## Duplicate webhooks and limits
+
+* Creating a webhook with the same `url` and `filter` as an existing one returns the existing webhook with `200 OK` instead of creating another, even when `name` or `rate_limit` differ. To change the existing webhook, use `PUT /v2/webhook/{id}`.
+* If your account already has more than one webhook with the same `url` and `filter`, each event is delivered once, through the most recently updated of them.
+* An account can have at most 25 webhooks. Creating another returns `409 Conflict`. Delete a webhook with `DELETE /v2/webhook/{id}` before you create a new one.
+
+## How deliveries work
+
+Kudosity sends each event to your `url` as an HTTPS `POST` request with a JSON body and a `Content-Type: application/json` header.
+
+### Acknowledge a delivery
+
+Respond with any `2xx` status within 5 seconds. A slower response counts as a timeout. Store the event and respond first, then do the rest of your processing.
+
+### Retries
+
+What happens next depends on your endpoint's response:
+
+| Your endpoint | What Kudosity does |
+| --- | --- |
+| Returns any `2xx` status | Marks the delivery as done. |
+| Returns `408`, `429` or any `5xx` status, times out, or refuses the connection | Retries the delivery. |
+| Returns any other status, such as `400`, `401` or `404` | Drops the delivery without retrying. |
+| Has a host name that doesn't resolve, or that resolves to a private or reserved address | Drops the delivery without retrying. |
+
+Kudosity retries a delivery up to 7 times, waiting 10 seconds, 1 minute, 5 minutes, 15 minutes, 2 hours, 6 hours and 12 hours between attempts. If the last retry also fails, about 20 hours after the first attempt, the delivery is dropped.
+
+If requests to your host keep timing out, Kudosity pauses deliveries to that host for 5 minutes at a time, and sends a single delivery to test it before it resumes. Deliveries that wait during a pause don't use up their retries. A delivery that is still waiting after about 20 hours is dropped.
+
+### Order and repeats
+
+Because of retries, deliveries can arrive out of order, and the same event can arrive more than once. Use the `timestamp` field to order events. To skip repeats, turn on signing and record the `webhook-id` header of each delivery you process. See [Verify webhook signatures](https://developers.kudosity.com/docs/validating-webhook-signatures-from-kudosity#ignore-repeated-deliveries).
 
 ## Link Hit
 
