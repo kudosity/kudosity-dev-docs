@@ -10,9 +10,11 @@ metadata:
 next:
   description: ''
 ---
-Kudosity’s Webhooks API enables you to subscribe to key messaging events in real time. To receive events, you must configure a publicly accessible HTTPS endpoint that can accept POST requests. Each event includes an event_type field to indicate the kind of event and also include a status object with more detailed delivery information.
+Kudosity’s Webhooks API lets you subscribe to key messaging events in real time. To receive events, you must configure a publicly accessible HTTPS endpoint that can accept POST requests. Each event includes an `event_type` field to indicate the kind of event, and an object with the event's details, such as `status` for a status event or `mo` for an inbound message.
 
-## Supported `event_type` Values
+To check that a delivery came from Kudosity, turn on signing for the webhook. See [Verify webhook signatures](https://developers.kudosity.com/docs/validating-webhook-signatures-from-kudosity).
+
+## Supported `event_type` values
 
 | Event Type         | Description                                                                              |
 | ------------------ | ---------------------------------------------------------------------------------------- |
@@ -27,13 +29,13 @@ Kudosity’s Webhooks API enables you to subscribe to key messaging events in re
 | `WHATSAPP_STATUS`  | Delivery status updates for WhatsApp messages (submitted, delivered, read, failed, etc.) |
 | `WHATSAPP_INBOUND` | Triggered when an inbound WhatsApp message is received (supports rich content)           |
 
-### ⚠️ Important: `event_type` Field Deprecation
+### ⚠️ Important: `event_type` field deprecation
 
 The `event_type` field is **deprecated** and will be removed in a future version. All new webhook implementations should use the `filter.event_type` array instead.
 
 **Timeline:** Existing webhooks using `event_type` will continue to work, but we recommend migrating to the new filter-based approach as soon as possible.
 
-#### Migration Example
+#### Migration example
 
 ```json
 // ❌ Old approach (deprecated)
@@ -53,11 +55,11 @@ The `event_type` field is **deprecated** and will be removed in a future version
 }
 ```
 
-## Status Events
+## Status events
 
 For all status-related events (MMS_STATUS, SMS_STATUS, RCS_STATUS), the payload includes a status object that contains metadata about the message and its delivery state.
 
-### Common Status Values
+### Common status values
 
 These values apply to both SMS and MMS messages:
 
@@ -70,7 +72,7 @@ These values apply to both SMS and MMS messages:
 * `REJECTED`: Message was rejected by Kudosity (e.g., due to compliance validation).
 * `OTHER`: A status that does not match any known enum; provided as-is from the carrier.
 
-### RCS Status Events
+### RCS status events
 
 The RCS_STATUS event is triggered when the status of an RCS message changes. These updates are sent as a webhook with a status object that includes delivery metadata and a status field indicating the message’s current state.
 
@@ -91,7 +93,7 @@ The RCS_STATUS event is triggered when the status of an RCS message changes. The
 
 If you send RCS messages with an SMS fallback, see [Track an RCS message that falls back to SMS](https://developers.kudosity.com/docs/rcs-sms-fallback) to follow a message across both channels.
 
-### WhatsApp Status Events
+### WhatsApp status events
 
 The `WHATSAPP_STATUS` event is triggered when the status of a WhatsApp message changes.
 
@@ -104,11 +106,11 @@ Supported WhatsApp Status Values:
 * `UNDELIVERABLE` - Message undeliverable
 * `FAILED` - Failed delivery
 
-## Enhanced Filtering Capabilities
+## Enhanced filtering capabilities
 
 The new `filter` object provides powerful filtering beyond the legacy `event_type` field:
 
-### Multiple Event Types
+### Multiple event types
 
 Subscribe to multiple event types in one webhook:
 
@@ -122,7 +124,7 @@ Subscribe to multiple event types in one webhook:
 }
 ```
 
-### Advanced Filtering
+### Advanced filtering
 
 Filter by sender, status, message reference, and campaign:
 
@@ -139,12 +141,12 @@ Filter by sender, status, message reference, and campaign:
 }
 ```
 
-### Filter Logic
+### Filter logic
 
 * **Within each filter array**: OR logic (matches any value)
 * **Between different filters**: AND logic (must match all conditions)
 
-### Available Filter Fields
+### Available filter fields
 
 * **`event_type`**: Array of event types to subscribe to (replaces the deprecated single `event_type` field)
 * **`sender`**: Array of sender addresses to filter by
@@ -152,7 +154,50 @@ Filter by sender, status, message reference, and campaign:
 * **`status`**: Array of message statuses to filter by (applies to status events only)
 * **`campaign_id`**: Array of campaign IDs to filter by
 
-## Link Hit
+## Webhook URL requirements
+
+* The `url` must be an absolute `https://` URL.
+* Its host must resolve to a public address. A host that doesn't resolve, or that resolves to a private or reserved address, is rejected with `400`.
+* If the host can't be looked up at the moment, for example because DNS timed out, the request fails with `503` and nothing is saved. Retry the request.
+* Deliveries follow redirects only to public addresses. A delivery that redirects to a private or reserved address is dropped without retrying.
+
+## Duplicate webhooks
+
+* Creating a webhook with the same `url` and `filter` as an existing one returns the existing webhook with `200 OK` instead of creating another, even when `name` or `rate_limit` differ. To change the existing webhook, use `PUT /v2/webhook/{id}`.
+* If your account already has more than one webhook with the same `url` and `filter`, each event is delivered once. Only the most recently updated webhook receives it.
+
+## Webhook limit
+
+An account can have at most 25 webhooks. Creating another returns `409 Conflict`. Delete a webhook with `DELETE /v2/webhook/{id}` before you create a new one.
+
+## How deliveries work
+
+Kudosity sends each event to your `url` as an HTTPS `POST` request with a JSON body and a `Content-Type: application/json` header.
+
+### Acknowledge a delivery
+
+Respond with any `2xx` status within 5 seconds. A slower response counts as a timeout. Store the event and respond first, then do the rest of your processing.
+
+### Retries
+
+What happens next depends on your endpoint's response:
+
+| Your endpoint | What Kudosity does |
+| --- | --- |
+| Returns any `2xx` status | Marks the delivery as done. |
+| Returns `408`, `429` or any `5xx` status, times out, or refuses the connection | Retries the delivery. |
+| Returns any other status, such as `400`, `401` or `404` | Drops the delivery without retrying. |
+| Has a host name that doesn't resolve, resolves to a private or reserved address, or redirects to one | Drops the delivery without retrying. |
+
+Kudosity retries a delivery up to 7 times, waiting 10 seconds, 1 minute, 5 minutes, 15 minutes, 2 hours, 6 hours and 12 hours between attempts. If the last retry also fails, Kudosity drops the delivery. That's about 20 hours after the first attempt.
+
+If requests to your host keep timing out, Kudosity pauses deliveries to that host for 5 minutes at a time, and sends a single delivery to test the host before resuming. Deliveries that wait during a pause don't use up their retries. Kudosity drops a delivery that is still waiting after about 20 hours.
+
+### Order and repeats
+
+Because of retries, deliveries can arrive out of order, and the same event can arrive more than once. Use the `timestamp` field to order events. To skip repeats, turn on signing and record the `webhook-id` header of each delivery you process. See [Verify webhook signatures](https://developers.kudosity.com/docs/validating-webhook-signatures-from-kudosity#ignore-repeated-deliveries).
+
+## Link hit
 
 The LINK_HIT event is triggered any time a recipient visits a link that is tracked. Track Links is an optional flag on the send message API calls. Along with the URL that was being tracked is a hits field indicating how many visits this tracked link has in total and a source_message which contains the track link sent to the recipient.
 
@@ -208,7 +253,7 @@ Example Payloads
 
 ```
 
-## Opt Out
+## Opt out
 
 The OPT_OUT event is triggered when a recipient has visited an opt-out link in a message they have received or by sending a message with the text "STOP".
 
@@ -258,7 +303,7 @@ Example Payloads
 }
 ```
 
-## MMS Inbound
+## MMS inbound
 
 The MMS_INBOUND event is posted to you on receipt of an MMS sent from a recipient to one of the senders listed on your account. For convenience we will try and find a message that you have sent to this recipient from that sender in the past `72 hours` and supply it as the last_message field. This is useful for determining if an inbound message is potentially a reply.
 
@@ -292,7 +337,7 @@ The MMS_INBOUND event is posted to you on receipt of an MMS sent from a recipien
 }
 ```
 
-## MMS Status
+## MMS status
 
 The MMS_STATUS event data is posted to you for changes to an MMS message status. These are currently only comprised of internal statuses (SENT, FAILED).
 
@@ -313,7 +358,7 @@ The MMS_STATUS event data is posted to you for changes to an MMS message status.
 }
 ```
 
-## SMS Inbound
+## SMS inbound
 
 The SMS_INBOUND event is posted to you on receipt of an SMS sent from a recipient to one of the senders listed on your account. For convenience we will try and find a message that you have sent to this recipient from that sender and supply it as the last_message field. This is useful for determining if an inbound message is potentially a reply. The routed_via field will display when a shared local number has been used to deliver your message.
 
@@ -344,7 +389,7 @@ The SMS_INBOUND event is posted to you on receipt of an SMS sent from a recipien
 
 ```
 
-## SMS Status
+## SMS status
 
 The SMS_STATUS event data is posted to you for changes to a SMS message status. Multiple status events can be triggered for a single message. The routed_via field will display when a shared local number has been used to deliver your message.
 
@@ -388,7 +433,7 @@ The SMS_STATUS event data is posted to you for changes to a SMS message status. 
 }
 ```
 
-## RCS Status
+## RCS status
 
 Example Payloads
 
@@ -409,7 +454,7 @@ Example Payloads
 }
 ```
 
-## RCS Inbound
+## RCS inbound
 
 The `RCS_INBOUND` event is posted to you when a recipient replies in an RCS conversation. This includes free-text replies, which are not opt-out keywords, taps on a suggested reply or action, and rich replies such as images and shared locations. The reply is delivered as a mobile-originated (`mo`) message.
 
@@ -462,11 +507,11 @@ A `SUGGESTION` event is sent when the recipient taps a suggested reply or action
 }
 ```
 
-## WhatsApp Status
+## WhatsApp status
 
 Example Payloads
 
-### WhatsApp Read Event 
+### WhatsApp read event
 
 ```json
 {
@@ -485,7 +530,7 @@ Example Payloads
 }
 ```
 
-### WhatsApp Delivered Event
+### WhatsApp delivered event
 
 ```json
 {
@@ -504,7 +549,7 @@ Example Payloads
 }
 ```
 
-### WhatsApp Inbound Event
+### WhatsApp inbound event
 
 ```json
 {
