@@ -1,5 +1,5 @@
 ---
-title: 'Step 3: Send an SMS with the API'
+title: Send an SMS with the API
 excerpt: ''
 deprecated: false
 hidden: false

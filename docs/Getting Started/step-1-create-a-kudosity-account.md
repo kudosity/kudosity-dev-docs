@@ -1,8 +1,8 @@
 ---
-title: 'Step 1: Create a Kudosity account'
+title: Create a Kudosity account
 excerpt: ''
 deprecated: false
-hidden: false
+hidden: true
 metadata:
   title: ''
   description: ''
@@ -10,7 +10,7 @@ metadata:
 next:
   description: ''
 ---
-If you already have a Kudosity account, go to [Step 2: Get your API key and secret](step-2-get-your-api-key).
+If you already have a Kudosity account, go to [Get your API key and secret](step-2-get-your-api-key).
 
 1. Go to the [developer trial sign-up page](https://kudosity.com/developer-trial?utm_source=website\&utm_medium=banner\&utm_campaign=developer-portal).
 2. Enter your account details, including your mobile number.

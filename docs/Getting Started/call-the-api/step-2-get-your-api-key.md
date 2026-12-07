@@ -1,5 +1,5 @@
 ---
-title: 'Step 2: Get your API key and secret'
+title: Get your API key and secret
 excerpt: ''
 deprecated: false
 hidden: false

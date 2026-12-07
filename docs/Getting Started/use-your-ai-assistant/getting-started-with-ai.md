@@ -1,5 +1,5 @@
 ---
-title: Getting started with AI
+title: Connect your AI assistant
 deprecated: false
 hidden: false
 metadata:

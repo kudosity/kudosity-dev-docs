@@ -1,5 +1,5 @@
 ---
-title: Get your first message working with your AI assistant
+title: Send your first message with AI
 deprecated: false
 hidden: false
 metadata:
@@ -9,7 +9,7 @@ Send a test SMS to your own phone using your connected AI assistant. You will pr
 
 ## Before you start
 
-Complete [Getting started with AI](https://developers.kudosity.com/docs/getting-started-with-ai) first. This walkthrough uses the recommended Kudosity MCP setup with messaging tools enabled, not a documentation-only connection.
+Complete [Connect your AI assistant](https://developers.kudosity.com/docs/getting-started-with-ai) first. This walkthrough uses the recommended Kudosity MCP setup with messaging tools enabled, not a documentation-only connection.
 
 Have your own mobile number and a sender available for your account and destination. See the [Send SMS reference](https://developers.kudosity.com/reference/post_v2-sms) for sender requirements.
 

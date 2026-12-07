@@ -14,24 +14,32 @@ metadata:
 next:
   description: ''
 ---
-There are two ways to send your first message. Both use the same account and the same API credentials.
-
-| Path | Best for |
-| --- | --- |
-| [**With your AI assistant**](#send-your-first-message-with-your-ai-assistant) (recommended) | You work in Claude, Cursor, GitHub Copilot or another assistant that supports the Model Context Protocol (MCP). You paste one prompt, and your assistant connects to Kudosity, checks your setup and sends a test SMS after you approve it. |
-| [**With the API**](#send-your-first-message-with-the-api) | You want to see and run the HTTP request yourself. |
-
 ## Create a Kudosity account
 
-If you already have an account, skip this section.
+Both paths start here. If you already have an account, skip this section.
 
-Sign up for a [developer trial](https://kudosity.com/developer-trial?utm_source=website\&utm_medium=banner\&utm_campaign=developer-portal), then verify your email address. For details, see [Step 1: Create a Kudosity account](https://developers.kudosity.com/docs/step-1-create-a-kudosity-account).
+1. Sign up for a [developer trial](https://kudosity.com/developer-trial?utm_source=website\&utm_medium=banner\&utm_campaign=developer-portal), including your mobile number.
+2. Open the verification email and select the link to sign in.
 
 > 🚧 Trial accounts
 >
 > A trial account can send only to the mobile number you registered at sign-up. Trial messages may be replaced with preconfigured demo text.
 
-## Send your first message with your AI assistant
+## Choose your path
+
+Both paths use the same account and the same API credentials. Pick one.
+
+<Cards columns={2}>
+  <Card title="Path A: Use your AI assistant (recommended)" href="#path-a-use-your-ai-assistant" icon="fa-robot">
+    Paste one prompt into Claude, Cursor, GitHub Copilot or another assistant that supports the Model Context Protocol (MCP). It connects to Kudosity, checks your setup and sends a test SMS after you approve it.
+  </Card>
+
+  <Card title="Path B: Call the API yourself" href="#path-b-call-the-api-yourself" icon="fa-terminal">
+    Get your API key and secret, then send an SMS with one HTTP request from your terminal.
+  </Card>
+</Cards>
+
+## Path A: Use your AI assistant
 
 Copy this prompt and paste it into your AI assistant:
 
@@ -72,24 +80,9 @@ Your assistant then works through five steps with you:
 4. **Send a test.** It shows you the sender, recipient and message, and sends nothing until you approve.
 5. **Check the result.** It reports the message ID and the status the API returned.
 
-To go through the same flow one prompt at a time, use [Getting started with AI](https://developers.kudosity.com/docs/getting-started-with-ai) and then [Get your first message working with your AI assistant](https://developers.kudosity.com/docs/first-message-with-ai).
+To go one prompt at a time, or to set up Agent Skills for your coding agent, see [Use your AI assistant](https://developers.kudosity.com/docs/use-your-ai-assistant).
 
-### Teach your coding agent the Kudosity APIs
+## Path B: Call the API yourself
 
-If you build with a coding agent such as Claude Code, Cursor or GitHub Copilot, install [Agent Skills](https://developers.kudosity.com/docs/agent-skills). They teach your agent which API to use for each channel, how each API authenticates and the payload shapes for SMS, MMS, WhatsApp and RCS.
-
-```bash
-npx skills add kudosity/skills
-```
-
-For plugins built for Claude Code, GitHub Copilot, Gemini CLI and OpenClaw, see the [AI and agents overview](https://developers.kudosity.com/docs/overview).
-
-### Point any AI tool at the docs
-
-Give your AI tool [developers.kudosity.com/llms.txt](https://developers.kudosity.com/llms.txt). It indexes every page on this site. To get any page as Markdown, add `.md` to its URL.
-
-## Send your first message with the API
-
-1. [Step 1: Create a Kudosity account](https://developers.kudosity.com/docs/step-1-create-a-kudosity-account)
-2. [Step 2: Get your API key and secret](https://developers.kudosity.com/docs/step-2-get-your-api-key)
-3. [Step 3: Send an SMS with the API](https://developers.kudosity.com/docs/step-3-make-an-api-request)
+1. [Get your API key and secret](https://developers.kudosity.com/docs/step-2-get-your-api-key)
+2. [Send an SMS with the API](https://developers.kudosity.com/docs/step-3-make-an-api-request)
