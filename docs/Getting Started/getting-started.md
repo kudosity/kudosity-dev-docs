@@ -1,14 +1,14 @@
 ---
 title: Get started with Kudosity
 excerpt: >-
-  Send your first message in a few minutes, with your AI assistant or directly
+  Send your first message in a few minutes, with your AI tool or directly
   from the API.
 deprecated: false
 hidden: false
 metadata:
   title: Get started with Kudosity
   description: >-
-    Connect your AI assistant to Kudosity with one prompt and send your first
+    Connect your AI tool to Kudosity with one prompt and send your first
     test SMS, or call the API directly.
   robots: index
 next:
@@ -30,8 +30,8 @@ Both paths start here. If you already have an account, skip this section.
 Both paths use the same account and the same API credentials. Pick one.
 
 <Cards columns={2}>
-  <Card title="Path A: Use your AI assistant (recommended)" href="#path-a-use-your-ai-assistant" icon="fa-robot">
-    Paste one prompt into Claude, Cursor, GitHub Copilot or another assistant that supports the Model Context Protocol (MCP). It connects to Kudosity, checks your setup and sends a test SMS after you approve it.
+  <Card title="Path A: Build with AI (recommended)" href="#path-a-build-with-ai" icon="fa-robot">
+    Paste one prompt into Claude, Cursor, GitHub Copilot or another AI tool that supports the Model Context Protocol (MCP). It connects to Kudosity, checks your setup and sends a test SMS after you approve it.
   </Card>
 
   <Card title="Path B: Call the API yourself" href="#path-b-call-the-api-yourself" icon="fa-terminal">
@@ -39,9 +39,9 @@ Both paths use the same account and the same API credentials. Pick one.
   </Card>
 </Cards>
 
-## Path A: Use your AI assistant
+## Path A: Build with AI
 
-Copy this prompt and paste it into your AI assistant:
+Copy this prompt and paste it into your AI tool:
 
 ```text
 Help me connect Kudosity to this AI app and send my first test SMS. Guide me one step at a time.
@@ -72,7 +72,7 @@ Show me the sender, recipient and message, then wait for my explicit approval. S
 Finish by suggesting three useful things I could try next.
 ```
 
-Your assistant then works through five steps with you:
+Your AI tool then works through five steps with you:
 
 1. **Connect.** It connects to the [Kudosity MCP server](https://developers.kudosity.com/docs/mcp), or gives you the steps if it can't change its own configuration.
 2. **Set up access.** It tells you where to enter your API key and secret, which you'll find in Kudosity under **Developers** > **API Settings**. You never paste them into the chat.
@@ -80,7 +80,7 @@ Your assistant then works through five steps with you:
 4. **Send a test.** It shows you the sender, recipient and message, and sends nothing until you approve.
 5. **Check the result.** It reports the message ID and the status the API returned.
 
-To go one prompt at a time, or to set up Agent Skills for your coding agent, see [Use your AI assistant](https://developers.kudosity.com/docs/use-your-ai-assistant).
+To go one prompt at a time, or to set up Agent Skills for your coding agent, see [Build with AI](https://developers.kudosity.com/docs/build-with-ai).
 
 ## Path B: Call the API yourself
 

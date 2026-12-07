@@ -26,6 +26,6 @@ Which credentials you need depends on the API:
 
 For more detail, see [Authentication](https://developers.kudosity.com/reference/authentication).
 
-> 📘 Using an AI assistant?
+> 📘 Using an AI tool?
 >
-> Store your credentials in your assistant's MCP configuration or in environment variables. Don't paste them into a chat. The [Kudosity MCP server guide](https://developers.kudosity.com/docs/mcp) shows where they go for each client.
+> Store your credentials in your AI tool's MCP configuration or in environment variables. Don't paste them into a chat. The [Kudosity MCP server guide](https://developers.kudosity.com/docs/mcp) shows where they go for each client.
