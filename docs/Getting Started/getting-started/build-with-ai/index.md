@@ -6,7 +6,7 @@ excerpt: >-
 deprecated: false
 hidden: false
 metadata:
-  title: Use your AI tool with Kudosity
+  title: Build with AI on Kudosity
   description: >-
     Connect your AI tool to Kudosity with the MCP server, send a test SMS,
     and give your coding agent the Kudosity docs and Agent Skills.

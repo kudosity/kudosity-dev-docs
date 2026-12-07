@@ -9,7 +9,7 @@ Use your AI tool to build messaging integrations with Kudosity. Start by connect
 
 ## 1. Connect to Kudosity
 
-The Kudosity MCP server gives your AI tool tools for messaging and access to the latest API specifications. Follow the recommended setup in the [Kudosity MCP Server guide](https://developers.kudosity.com/docs/mcp), or paste the prompt below into your AI tool to get help.
+The Kudosity MCP server lets your AI tool send messages and read the latest API specifications. Follow the recommended setup in the [Kudosity MCP Server guide](https://developers.kudosity.com/docs/mcp), or paste the prompt below into your AI tool to get help.
 
 ```text
 Help me set up the recommended Kudosity MCP server using this guide:
@@ -45,7 +45,7 @@ configuration or channel prerequisites. Do not display credentials.
 
 The result should distinguish between **access to documentation**, **verified account access**, and **anything still needed for your chosen channel**. Do not assume every channel is ready because one check succeeded.
 
-## Next: Get your first message working
+## Next: Send your first message with AI
 
 Continue to [Send your first message with AI](https://developers.kudosity.com/docs/first-message-with-ai) to prepare a test message, approve the send and check the result.
 
