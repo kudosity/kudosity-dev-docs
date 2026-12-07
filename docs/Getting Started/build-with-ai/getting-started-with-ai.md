@@ -1,15 +1,15 @@
 ---
-title: Getting started with AI
+title: Connect your AI tool
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
-Use your AI assistant to build messaging integrations with Kudosity. Start by connecting to our MCP server, then check your setup before sending your first message.
+Use your AI tool to build messaging integrations with Kudosity. Start by connecting to our MCP server, then check your setup before sending your first message.
 
 ## 1. Connect to Kudosity
 
-The Kudosity MCP server gives your assistant tools for messaging and access to the latest API specifications. Follow the recommended setup in the [Kudosity MCP Server guide](https://developers.kudosity.com/docs/mcp), or paste the prompt below into your assistant to get help.
+The Kudosity MCP server gives your AI tool tools for messaging and access to the latest API specifications. Follow the recommended setup in the [Kudosity MCP Server guide](https://developers.kudosity.com/docs/mcp), or paste the prompt below into your AI tool to get help.
 
 ```text
 Help me set up the recommended Kudosity MCP server using this guide:
@@ -27,7 +27,7 @@ Already connected? Continue to **Check your setup**.
 
 ## 2. Check your setup
 
-Before sending a message, ask your assistant to check the connection:
+Before sending a message, ask your AI tool to check the connection:
 
 ```text
 Check my Kudosity setup without sending messages or changing account data.
@@ -47,7 +47,7 @@ The result should distinguish between **access to documentation**, **verified ac
 
 ## Next: Get your first message working
 
-Continue to [Get your first message working with your AI assistant](https://developers.kudosity.com/docs/first-message-with-ai) to prepare a test message, approve the send and check the result.
+Continue to [Send your first message with AI](https://developers.kudosity.com/docs/first-message-with-ai) to prepare a test message, approve the send and check the result.
 
 ## Optional resources
 
@@ -59,6 +59,6 @@ Check whether your existing integration already includes the relevant skills bef
 
 ### Explore other integrations
 
-For assistant-specific plugins, framework integrations and workflow automation, see the [AI and agents overview](https://developers.kudosity.com/docs/overview).
+For tool-specific plugins, framework integrations and workflow automation, see the [AI and agents overview](https://developers.kudosity.com/docs/overview).
 
 Building an agent inside your own application? See [LangChain Tools](https://developers.kudosity.com/docs/langchain) or [Send messages from AI agents & workflows](https://developers.kudosity.com/docs/send-messages-from-ai-agents).
