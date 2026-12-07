@@ -1,45 +1,20 @@
 ---
-title: Get started with Kudosity
+title: Build with AI
 excerpt: >-
-  Send your first message in a few minutes, with your AI tool or directly
-  from the API.
+  Connect Claude, Cursor, GitHub Copilot or another MCP-compatible AI tool to
+  Kudosity and send your first message.
 deprecated: false
 hidden: false
 metadata:
-  title: Get started with Kudosity
+  title: Use your AI tool with Kudosity
   description: >-
-    Connect your AI tool to Kudosity with one prompt and send your first
-    test SMS, or call the API directly.
+    Connect your AI tool to Kudosity with the MCP server, send a test SMS,
+    and give your coding agent the Kudosity docs and Agent Skills.
   robots: index
 next:
   description: ''
 ---
-## Create a Kudosity account
-
-Both paths start here. If you already have an account, skip this section.
-
-1. Sign up for a [developer trial](https://kudosity.com/developer-trial?utm_source=website\&utm_medium=banner\&utm_campaign=developer-portal), including your mobile number.
-2. Open the verification email and select the link to sign in.
-
-> 🚧 Trial accounts
->
-> A trial account can send only to the mobile number you registered at sign-up. Trial messages may be replaced with preconfigured demo text.
-
-## Choose your path
-
-Both paths use the same account and the same API credentials. Pick one.
-
-<Cards columns={2}>
-  <Card title="Path A: Build with AI (recommended)" href="#path-a-build-with-ai" icon="fa-robot">
-    Paste one prompt into Claude, Cursor, GitHub Copilot or another AI tool that supports the Model Context Protocol (MCP). It connects to Kudosity, checks your setup and sends a test SMS after you approve it.
-  </Card>
-
-  <Card title="Path B: Call the API yourself" href="#path-b-call-the-api-yourself" icon="fa-terminal">
-    Get your API key and secret, then send an SMS with one HTTP request from your terminal.
-  </Card>
-</Cards>
-
-## Path A: Build with AI
+## Send your first message with one prompt
 
 Copy this prompt and paste it into your AI tool:
 
@@ -80,9 +55,21 @@ Your AI tool then works through five steps with you:
 4. **Send a test.** It shows you the sender, recipient and message, and sends nothing until you approve.
 5. **Check the result.** It reports the message ID and the status the API returned.
 
-To go one prompt at a time, or to set up Agent Skills for your coding agent, see [Build with AI](https://developers.kudosity.com/docs/build-with-ai).
+## Or go one prompt at a time
 
-## Path B: Call the API yourself
+1. [Connect your AI tool](https://developers.kudosity.com/docs/getting-started-with-ai)
+2. [Send your first message with AI](https://developers.kudosity.com/docs/first-message-with-ai)
 
-1. [Get your API key and secret](https://developers.kudosity.com/docs/step-2-get-your-api-key)
-2. [Send an SMS with the API](https://developers.kudosity.com/docs/step-3-make-an-api-request)
+## Teach your coding agent the Kudosity APIs
+
+If you build with a coding agent such as Claude Code, Cursor or GitHub Copilot, install [Agent Skills](https://developers.kudosity.com/docs/agent-skills). They teach your agent which API to use for each channel, how each API authenticates and the payload shapes for SMS, MMS, WhatsApp and RCS.
+
+```bash
+npx skills add kudosity/skills
+```
+
+For plugins built for Claude Code, GitHub Copilot, Gemini CLI and OpenClaw, see the [AI and agents overview](https://developers.kudosity.com/docs/overview).
+
+## Point any AI tool at the docs
+
+Give your AI tool [developers.kudosity.com/llms.txt](https://developers.kudosity.com/llms.txt). It indexes every page on this site. To get any page as Markdown, add `.md` to its URL.
