@@ -1610,6 +1610,299 @@ paths:
                   error:
                     type: string
                     example: Webhook not found
+  /v2/webhook/{id}/signing-secret:
+    post:
+      tags:
+        - Webhook
+      summary: Turn on or rotate webhook signing
+      operationId: GenerateWebhookSigningSecret
+      security:
+        - ApiKeyAuth: []
+      description: >
+        Generates the secret that signs this webhook's deliveries, replacing the
+        current one
+
+        if there is one. Use the signature to check that a delivery came from
+        Kudosity and
+
+        wasn't changed in transit.
+
+
+        Signed deliveries follow the [Standard
+        Webhooks](https://www.standardwebhooks.com)
+
+        specification and include three headers: `webhook-id`,
+        `webhook-timestamp` and
+
+        `webhook-signature`. Verify deliveries with an official Standard
+        Webhooks library for
+
+        your language, using the `secret` from this response.
+
+
+        If Kudosity doesn't receive a response from your server in time, it
+        retries the
+
+        delivery. Your server can receive the same event more than once. See
+
+        [Handle webhook
+        retries](https://developers.kudosity.com/docs/validating-webhook-signatures-from-kudosity#handle-webhook-retries)
+
+        in the Verify webhook signatures guide for how to recognise and handle
+        repeats.
+
+
+        - The secret is generated for you and returned only in this response, so
+        save it where
+          you store your application's other credentials, such as in a secrets manager.
+        - A delivery already queued when you turn on signing, and any retry of
+        that delivery,
+          may still arrive unsigned.
+        - Rotating an existing secret takes effect immediately. Update your
+        receiver as soon as
+          you have the new secret.
+        - Every call generates a new secret, including a retry of an earlier
+        call.
+
+        - If two requests change the secret at the same time, Kudosity uses the
+        secret it saves
+          last to sign deliveries.
+        - If your account has duplicate webhooks with the same URL and filter,
+        calling this
+          makes this webhook the one that delivers. Only the most recently updated duplicate
+          delivers, and calling this updates the webhook's `updated_at`.
+      parameters:
+        - name: id
+          in: path
+          description: Unique ID of the webhook
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookSigningSecretRequest'
+            example: {}
+      responses:
+        '200':
+          $ref: '#/components/responses/WebhookSigningSecretSuccessResponse'
+        '400':
+          description: >-
+            The `id` isn't a UUID, `type` isn't `HMAC_SHA256`, or the request
+            body is invalid. The body must be a JSON object and must not contain
+            fields other than `type`.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonErrorResponse'
+                  - type: object
+                    properties:
+                      error:
+                        $ref: '#/components/schemas/InputValidationProblem'
+              example:
+                error:
+                  type: https://developers.kudosity.com/reference/errors#input-validation
+                  title: Invalid Request
+                  detail: Request validation failed
+                  status: 400
+                  issues:
+                    - name: type
+                      message: must be HMAC_SHA256
+        '401':
+          $ref: '#/components/responses/GatewayUnauthorizedResponse'
+        '404':
+          description: The webhook doesn't exist or doesn't belong to your account.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonErrorResponse'
+                  - type: object
+                    properties:
+                      error:
+                        $ref: '#/components/schemas/NotFoundProblem'
+              example:
+                error:
+                  type: https://developers.kudosity.com/reference/errors#not-found
+                  title: Not Found
+                  detail: webhook not found
+                  status: 404
+        '500':
+          $ref: '#/components/responses/InternalServerErrorResponse'
+    get:
+      tags:
+        - Webhook
+      summary: Get webhook signing status
+      operationId: GetWebhookSigningStatus
+      security:
+        - ApiKeyAuth: []
+      description: >
+        Use this endpoint to check whether signing is enabled for this webhook.
+        If it is, the
+
+        response also shows when signing was first enabled and when the current
+        secret was
+
+        generated.
+
+
+        `enabled` is `true` when the webhook has a signing secret. The response
+        then also
+
+        includes the signing scheme and two timestamps: `created_at`, when
+        signing was first
+
+        turned on, and `updated_at`, when the current secret was generated. Use
+        `updated_at`
+
+        to check that a rotation took effect. When `enabled` is `false`,
+        deliveries are sent
+
+        unsigned.
+
+
+        - `enabled: true` means the secret is stored; it doesn't mean every
+        delivery is already
+          signed. A delivery already queued when you turn on signing, or a retry of that
+          delivery, may still arrive unsigned.
+        - Rotating an existing secret takes effect immediately.
+
+        - The secret itself is never returned here. It's shown once, when you
+        call
+          `POST /v2/webhook/{id}/signing-secret`. If you've lost it, call that endpoint to
+          generate a new one.
+      parameters:
+        - name: id
+          in: path
+          description: Unique ID of the webhook
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/WebhookSigningStatusSuccessResponse'
+        '400':
+          description: The `id` isn't a UUID.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonErrorResponse'
+                  - type: object
+                    properties:
+                      error:
+                        $ref: '#/components/schemas/InputValidationProblem'
+              example:
+                error:
+                  type: https://developers.kudosity.com/reference/errors#input-validation
+                  title: Invalid Request
+                  detail: Request validation failed
+                  status: 400
+                  issues:
+                    - name: id
+                      message: must be a UUID
+        '401':
+          $ref: '#/components/responses/GatewayUnauthorizedResponse'
+        '404':
+          description: The webhook doesn't exist or doesn't belong to your account.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonErrorResponse'
+                  - type: object
+                    properties:
+                      error:
+                        $ref: '#/components/schemas/NotFoundProblem'
+              example:
+                error:
+                  type: https://developers.kudosity.com/reference/errors#not-found
+                  title: Not Found
+                  detail: webhook not found
+                  status: 404
+        '500':
+          $ref: '#/components/responses/InternalServerErrorResponse'
+    delete:
+      tags:
+        - Webhook
+      summary: Turn off webhook signing
+      operationId: DeleteWebhookSigningSecret
+      security:
+        - ApiKeyAuth: []
+      description: >
+        Turns off signing for this webhook by deleting its signing secret.
+
+
+        - The change takes effect immediately. From the next delivery attempt
+        on, including
+          retries of deliveries already queued, deliveries carry no `webhook-id`,
+          `webhook-timestamp` or `webhook-signature` header.
+        - Stop requiring a signature in your receiver before you call this, or
+        your receiver
+          will reject the unsigned deliveries.
+        - To turn signing back on, call `POST /v2/webhook/{id}/signing-secret`.
+        It generates a
+          new secret; the deleted one can't be restored.
+        - Calling this on a webhook with no signing secret also returns `204`,
+        so a retried
+          call is safe. `GET /v2/webhook/{id}/signing-secret` then reports `enabled: false`.
+      parameters:
+        - name: id
+          in: path
+          description: Unique ID of the webhook
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Signing is off for the webhook. Deliveries are now unsigned.
+        '400':
+          description: The `id` isn't a UUID.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonErrorResponse'
+                  - type: object
+                    properties:
+                      error:
+                        $ref: '#/components/schemas/InputValidationProblem'
+              example:
+                error:
+                  type: https://developers.kudosity.com/reference/errors#input-validation
+                  title: Invalid Request
+                  detail: Request validation failed
+                  status: 400
+                  issues:
+                    - name: id
+                      message: must be a UUID
+        '401':
+          $ref: '#/components/responses/GatewayUnauthorizedResponse'
+        '404':
+          description: The webhook doesn't exist or doesn't belong to your account.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonErrorResponse'
+                  - type: object
+                    properties:
+                      error:
+                        $ref: '#/components/schemas/NotFoundProblem'
+              example:
+                error:
+                  type: https://developers.kudosity.com/reference/errors#not-found
+                  title: Not Found
+                  detail: webhook not found
+                  status: 404
+        '500':
+          $ref: '#/components/responses/InternalServerErrorResponse'
   /v2/senders/registrations:
     get:
       tags:
@@ -4936,6 +5229,95 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/WebhookResponse'
+    WebhookSigningSecretRequest:
+      type: object
+      additionalProperties: false
+      description: >-
+        The signing scheme to set on the webhook. The secret itself is always
+        generated for you, so an empty body is enough.
+      properties:
+        type:
+          type: string
+          enum:
+            - HMAC_SHA256
+          default: HMAC_SHA256
+          description: >-
+            The signing scheme. `HMAC_SHA256` is the only scheme today and is
+            used when the field is omitted.
+          example: HMAC_SHA256
+    WebhookSigningSecretResponse:
+      type: object
+      description: The generated signing secret and its timestamps.
+      properties:
+        type:
+          type: string
+          enum:
+            - HMAC_SHA256
+          description: The signing scheme.
+          example: HMAC_SHA256
+        secret:
+          type: string
+          description: >-
+            The secret that signs the webhook's deliveries, formatted as
+            `whsec_` followed by a base64-encoded value. It is returned only in
+            this response and can't be retrieved later, so store it securely.
+            Pass it to a Standard Webhooks library to verify deliveries.
+          example: whsec_tNDDZbq+h+FoVzN1wozhImUeBKV2NP4Q8yN/JmRf1kk=
+        created_at:
+          type: string
+          format: date-time
+          description: >-
+            When signing was first turned on for the webhook, in RFC 3339
+            format. For example, 2025-08-26T10:30:00Z.
+          example: '2025-08-26T10:30:00Z'
+        updated_at:
+          type: string
+          format: date-time
+          description: >-
+            When the current secret was generated, in RFC 3339 format. For
+            example, 2025-08-26T10:30:00Z.
+          example: '2025-08-26T10:30:00Z'
+      required:
+        - type
+        - secret
+        - created_at
+        - updated_at
+    WebhookSigningStatusResponse:
+      type: object
+      description: >-
+        Whether the webhook has a signing secret, and since when. The secret
+        itself is never included.
+      properties:
+        enabled:
+          type: boolean
+          description: >-
+            Whether the webhook has a signing secret. `false` means its
+            deliveries are sent unsigned.
+          example: true
+        type:
+          type: string
+          enum:
+            - HMAC_SHA256
+          description: The signing scheme. Returned only when `enabled` is `true`.
+          example: HMAC_SHA256
+        created_at:
+          type: string
+          format: date-time
+          description: >-
+            When signing was first turned on for the webhook, in RFC 3339
+            format. For example, 2025-08-26T10:30:00Z. Returned only when
+            `enabled` is `true`.
+          example: '2025-08-26T10:30:00Z'
+        updated_at:
+          type: string
+          format: date-time
+          description: >-
+            When the current secret was generated, in RFC 3339 format. For
+            example, 2025-08-26T10:30:00Z. Returned only when `enabled` is
+            `true`.
+          example: '2025-08-26T11:45:00Z'
+      required:
+        - enabled
     WebhookRequest:
       type: object
       properties:
@@ -8068,6 +8450,50 @@ components:
                 properties:
                   error:
                     $ref: '#/components/schemas/ForbiddenProblem'
+    WebhookSigningSecretSuccessResponse:
+      description: The signing secret was generated.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/CommonSuccessResponse'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WebhookSigningSecretResponse'
+          example:
+            data:
+              type: HMAC_SHA256
+              secret: whsec_tNDDZbq+h+FoVzN1wozhImUeBKV2NP4Q8yN/JmRf1kk=
+              created_at: '2025-08-26T10:30:00Z'
+              updated_at: '2025-08-26T10:30:00Z'
+    WebhookSigningStatusSuccessResponse:
+      description: >-
+        The webhook's signing status. `enabled: true` means a secret is stored;
+        it doesn't mean every delivery already in progress is signed.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/CommonSuccessResponse'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WebhookSigningStatusResponse'
+          examples:
+            enabled:
+              summary: Signing is on
+              value:
+                data:
+                  enabled: true
+                  type: HMAC_SHA256
+                  created_at: '2025-08-26T10:30:00Z'
+                  updated_at: '2025-08-26T11:45:00Z'
+            disabled:
+              summary: Signing is off
+              value:
+                data:
+                  enabled: false
     SenderRegistrationSuccessResponse:
       description: Successful response containing the new sender registration details.
       content:
