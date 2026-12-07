@@ -72,10 +72,6 @@ Your assistant then works through five steps with you:
 4. **Send a test.** It shows you the sender, recipient and message, and sends nothing until you approve.
 5. **Check the result.** It reports the message ID and the status the API returned.
 
-> 🚧 This sends a real SMS
->
-> Send the test to your own phone. Normal account charges apply.
-
 To go through the same flow one prompt at a time, use [Getting started with AI](https://developers.kudosity.com/docs/getting-started-with-ai) and then [Get your first message working with your AI assistant](https://developers.kudosity.com/docs/first-message-with-ai).
 
 ### Teach your coding agent the Kudosity APIs
