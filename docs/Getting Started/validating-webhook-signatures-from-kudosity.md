@@ -35,7 +35,7 @@ Webhooks that you create with `POST /v2/webhook` are signed only after you turn 
 ### Turn on signing
 
 > ⚠️ Accept unsigned deliveries while signing starts
-> You get the secret only when you turn signing on, so your receiver can't verify signatures before then. Signing starts within about 30 seconds, so deliveries in those first seconds can still arrive unsigned. A delivery that was already being retried stays unsigned for all of its remaining retries, which can take up to about 20 hours. If your receiver rejects unsigned deliveries straight away, Kudosity drops them without retrying.
+> You get the secret only when you turn signing on, so your receiver can't verify signatures before then. A delivery that was already being retried when you turn signing on stays unsigned for all of its remaining retries, which can take up to about 20 hours. If your receiver rejects unsigned deliveries straight away, Kudosity drops them without retrying.
 
 To turn on signing for a webhook, you need the webhook's `id` and your API key. To find the `id`, call `GET /v2/webhook`. Your API key is on the **Settings** page under **API Settings**.
 
@@ -71,7 +71,7 @@ Each signed delivery has three headers:
 
 | Header | Contains |
 | --- | --- |
-| `webhook-id` | The ID of the event. It stays the same on every retry of the delivery, and it's the same for every webhook that receives the event. The `webhook_id` field in the body identifies the webhook. |
+| `webhook-id` | The ID of the event. It stays the same on every retry of the delivery, and it's the same for every webhook that receives the event. For V2 deliveries, the `webhook_id` field in the body identifies the webhook. |
 | `webhook-timestamp` | When this delivery attempt was signed, in Unix seconds. Each retry is signed again with a new timestamp. |
 | `webhook-signature` | The signature: `v1,` followed by a base64-encoded HMAC-SHA256 value. The header can hold more than one signature, separated by spaces. Accept the delivery if any of them matches. |
 
@@ -152,11 +152,13 @@ The [Standard Webhooks repository](https://github.com/standard-webhooks/standard
 
 To get a delivery to test with, send an SMS to your own phone with `POST /v2/sms`. A webhook that subscribes to `SMS_STATUS` receives a delivery when the message is sent and another when it's delivered.
 
-### Ignore repeated deliveries
+### Handle webhook retries
 
-Kudosity retries a delivery that fails, and your receiver can get the same event more than once. Record the `webhook-id` of each delivery you process, and skip any that you've already seen.
+If Kudosity doesn't receive a response from your server in time, it retries the webhook delivery. For example, the connection might drop before Kudosity receives your server's response. Your server can receive the same event more than once.
 
-The `webhook-id` identifies the event, not the webhook. If two of your webhooks receive the same event, both deliveries have the same `webhook-id`. To tell them apart, combine it with the `webhook_id` field in the body.
+For V2 deliveries, use the `webhook-id` header and the `webhook_id` field in the body together to recognise repeats. Record the combinations your server has successfully processed. If a delivery has a combination you have already processed, skip processing it again.
+
+The `webhook-id` header identifies the event, while the `webhook_id` field identifies the webhook. If two of your webhooks receive the same event, both deliveries have the same `webhook-id`. Checking both values lets your server distinguish those separate deliveries from retries.
 
 ### Respond to a delivery
 

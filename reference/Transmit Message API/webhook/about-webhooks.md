@@ -195,7 +195,7 @@ If requests to your host keep timing out, Kudosity pauses deliveries to that hos
 
 ### Order and repeats
 
-Because of retries, deliveries can arrive out of order, and the same event can arrive more than once. Use the `timestamp` field to order events. To skip repeats, turn on signing and record the `webhook-id` header of each delivery you process. See [Verify webhook signatures](https://developers.kudosity.com/docs/validating-webhook-signatures-from-kudosity#ignore-repeated-deliveries).
+Because of retries, deliveries can arrive out of order, and the same event can arrive more than once. Use the `timestamp` field to order events. To skip repeats, turn on signing and record the `webhook-id` header and the `webhook_id` field of each delivery you process. See [Handle webhook retries](https://developers.kudosity.com/docs/validating-webhook-signatures-from-kudosity#handle-webhook-retries).
 
 ## Link hit
 
