@@ -1,5 +1,5 @@
 ---
-title: 'Step 2: Get Your API Key and Secret'
+title: 'Step 2: Get your API key and secret'
 excerpt: ''
 deprecated: false
 hidden: false
@@ -10,14 +10,22 @@ metadata:
 next:
   description: ''
 ---
-You will need your API credential and set an API secret. The API secret can be anything you like, but we recommend generating a long random set of characters to be safe.
+Your API key and API secret are on the **API Settings** page in Kudosity.
 
-To get your API key and set your API secrete:
+1. Sign in to Kudosity.
+2. Select **Developers** > **API Settings**.
+3. Under **API credentials**, copy your **API key**.
+4. If you haven't set an API secret, select **Set secret**, enter a long random string, and then select **Save secret**.
 
-1. Log onto your account.
-2. Access your SETTINGS.
-3. Scroll down to the API settings.
-4. Copy API key and update your API secret.
-5. Click Update Profile to save your changes.
+Which credentials you need depends on the API:
 
-<Image align="center" src="https://files.readme.io/2697c6f-api_settings.png" />
+| API | Base URL | Authentication |
+| --- | --- | --- |
+| V2 | `https://api.transmitmessage.com` | API key in the `x-api-key` header |
+| V1 | `https://api.transmitsms.com` | HTTP Basic with your API key and API secret |
+
+For more detail, see [Authentication](https://developers.kudosity.com/reference/authentication).
+
+> 📘 Using an AI assistant?
+>
+> Store your credentials in your assistant's MCP configuration or in environment variables. Don't paste them into a chat. The [Kudosity MCP server guide](https://developers.kudosity.com/docs/mcp) shows where they go for each client.

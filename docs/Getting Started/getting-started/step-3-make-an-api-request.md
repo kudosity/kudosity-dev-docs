@@ -1,5 +1,5 @@
 ---
-title: 'Step 3: Send an SMS'
+title: 'Step 3: Send an SMS with the API'
 excerpt: ''
 deprecated: false
 hidden: false
@@ -14,70 +14,70 @@ next:
       slug: post_v2-sms
       title: Send SMS
 ---
-Let's send your first SMS message with your newly minted API key and API secret! The simplest way is to send the request through the [Mac Terminal](https://macpaw.com/how-to/use-terminal-on-mac) or [Windows PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/overview?view=powershell-7.4) .
+Send your first SMS from a terminal with your API key and API secret. This example uses the V1 `send-sms.json` endpoint, which works on a trial account without a registered sender.
 
-## Part 1.) Create your Basic Authentication Token
+> 🚧 Trial accounts
+>
+> A trial account can send only to the mobile number you registered at sign-up. Trial messages are replaced with preconfigured demo text.
 
-The Authorization token is a Base64 encoded string, combining your `API_KEY` + ":" + "`API_Secret` 
+## Create your authorization token
 
-### Mac Terminal
+The V1 API uses HTTP Basic authentication. The token is your API key and API secret joined by a colon (`:`) and Base64-encoded.
 
-* `echo -n "API_KEY:API_Secret" | base64`
+**macOS or Linux**
 
-### Windows PowerShell
-
-```powershell
-$myString = "API_KEY:API_Secret"
-$base64String = [Convert]::ToBase64String([System.Text.Encoding]::ASCII.GetBytes($myString))
-echo $base64String
-```
-
-## Part 2.) Send the message
-
-> 🚧 Kudosity trial accounts can only send messages to the mobile number provided during account sign up.
-
-Update the code with your encoded authentication token and the number you are trying to send to:
-
-* `Authorization:` Basic **XXXXXXXX**
-* `To` - **XXXXXXX** - Kudosity trial accounts can only send messages to the number registered for their account. 
-
-**Mac Terminal**
-
-```Text CURL
-curl --location 'https://api.transmitsms.com/send-sms.json' \
---header 'Authorization: Basic XXXXXXXX' \
---form 'message="Hello, World"' \
---form 'to="XXXXXXXXXX"'
+```bash
+echo -n "a1b2c3d4e5f6:Xq7rT2mVp9LwZ4" | base64
 ```
 
 **Windows PowerShell**
 
 ```powershell
-# Define the API endpoint
+$credentials = "a1b2c3d4e5f6:Xq7rT2mVp9LwZ4"
+$base64String = [Convert]::ToBase64String([System.Text.Encoding]::ASCII.GetBytes($credentials))
+echo $base64String
+```
+
+Replace `a1b2c3d4e5f6` with your API key and `Xq7rT2mVp9LwZ4` with your API secret. The output is your token, for example `YTFiMmMzZDRlNWY2OlhxN3JUMm1WcDlMd1o0`.
+
+## Send the message
+
+Replace the token with yours and `61412345678` with your own mobile number in international format.
+
+**macOS or Linux**
+
+```bash
+curl --location 'https://api.transmitsms.com/send-sms.json' \
+--header 'Authorization: Basic YTFiMmMzZDRlNWY2OlhxN3JUMm1WcDlMd1o0' \
+--form 'message="Hello, World"' \
+--form 'to="61412345678"'
+```
+
+**Windows PowerShell**
+
+```powershell
 $apiUrl = "https://api.transmitsms.com/send-sms.json"
 
-# Define the headers
 $headers = @{
     "Authorization" = "Basic " + $base64String
-    "Content-Type"  = "application/x-www-form-urlencoded"
 }
 
-# Define the Body
 $form = @{
     message = "Hello, World"
-    to = "XXXXXXX"
+    to      = "61412345678"
 }
 
-#Convert body data to JSON
+# Form-encode the body
 $formEncoded = ($form.GetEnumerator() | ForEach-Object { [System.Uri]::EscapeDataString($_.Key) + "=" + [System.Uri]::EscapeDataString($_.Value) }) -join "&"
 
 $response = Invoke-RestMethod -Uri $apiUrl -Method Post -Body $formEncoded -Headers $headers -ContentType "application/x-www-form-urlencoded"
 
-# Display the response
 echo $response
 ```
 
-## Response
+## Check the response
+
+A successful request returns `SUCCESS` in `error.code`, along with a `message_id`:
 
 ```json
 {
@@ -101,6 +101,6 @@ echo $response
 }
 ```
 
-Congratulations! You've just sent your first message through the Kudosity API :grinning: :rocket:
+`SUCCESS` means Kudosity accepted the message, not that it has been delivered. Check your phone for the SMS. On a trial account, `message_overidden` confirms that the demo text was sent in place of your message.
 
-As part of our trial experience, we'll override the message and send a templated messages.
+To send from your own sender number over the V2 API, see [Send SMS](https://developers.kudosity.com/reference/post_v2-sms).
